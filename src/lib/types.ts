@@ -3,12 +3,12 @@
 export type UserRole =
   | 'Requester'
   | 'Approver'
-  | 'Procurement Officer'
+  | 'Procurement_Officer'
   | 'Finance'
   | 'Admin'
   | 'Receiving'
   | 'Vendor'
-  | 'Committee Member'
+  | 'Committee_Member'
   | 'Committee';
 
 export type CommitteeAssignment = {
@@ -42,14 +42,14 @@ export type Department = {
 
 export type RequisitionStatus =
   | 'Draft'
-  | 'Pending Approval'
+  | 'Pending_Approval'
   | 'Approved'
   | 'Rejected'
-  | 'RFQ In Progress'
-  | 'PO Created'
+  | 'RFQ_In_Progress'
+  | 'PO_Created'
   | 'Fulfilled'
   | 'Closed'
-  | 'Pending Managerial Approval';
+  | 'Pending_Managerial_Approval';
 
 export type Urgency = 'Low' | 'Medium' | 'High' | 'Critical';
 
@@ -197,7 +197,7 @@ export type QuoteAnswer = {
   answer: string;
 }
 
-export type QuotationStatus = 'Submitted' | 'Awarded' | 'Partially_Awarded' | 'Rejected' | 'Standby' | 'Invoice Submitted' | 'Failed' | 'Accepted' | 'Declined';
+export type QuotationStatus = 'Submitted' | 'Awarded' | 'Partially_Awarded' | 'Rejected' | 'Standby' | 'Invoice_Submitted' | 'Failed' | 'Accepted' | 'Declined';
 
 export type Score = {
   criterionId: string;

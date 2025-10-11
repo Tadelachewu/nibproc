@@ -14,7 +14,7 @@ export async function POST(
   try {
     const { id } = params;
     const body = await request.json();
-    const { userId, vendorIds, deadline, cpoAmount, rfqSettings } = body;
+    const { userId, vendorIds, deadline, cpoAmount, rfqSettings, evaluationCriteria, customQuestions } = body;
 
     const requisition = await prisma.purchaseRequisition.findUnique({ where: { id }});
     if (!requisition) {
@@ -39,17 +39,55 @@ export async function POST(
         });
         finalVendorIds = verifiedVendors.map(v => v.id);
     }
+    
+    // --- New logic to handle Evaluation Criteria and Custom Questions ---
+    
+    // Delete existing criteria and questions to ensure a fresh start
+    const existingCriteria = await prisma.evaluationCriteria.findUnique({ where: { requisitionId: id }});
+    if (existingCriteria) {
+        await prisma.financialCriterion.deleteMany({ where: { evaluationCriteriaId: existingCriteria.id }});
+        await prisma.technicalCriterion.deleteMany({ where: { evaluationCriteriaId: existingCriteria.id }});
+        await prisma.evaluationCriteria.delete({ where: { id: existingCriteria.id }});
+    }
+    await prisma.customQuestion.deleteMany({ where: { requisitionId: id } });
+    
+    const updateData: any = {
+        status: 'RFQ_In_Progress',
+        allowedVendorIds: finalVendorIds,
+        deadline: deadline ? new Date(deadline) : undefined,
+        cpoAmount: cpoAmount,
+        rfqSettings: rfqSettings || {},
+    };
 
+    if (evaluationCriteria) {
+        updateData.evaluationCriteria = {
+            create: {
+                financialWeight: evaluationCriteria.financialWeight,
+                technicalWeight: evaluationCriteria.technicalWeight,
+                financialCriteria: {
+                    create: evaluationCriteria.financialCriteria.map((c:any) => ({ name: c.name, weight: c.weight }))
+                },
+                technicalCriteria: {
+                    create: evaluationCriteria.technicalCriteria.map((c:any) => ({ name: c.name, weight: c.weight }))
+                }
+            }
+        };
+    }
+    
+    if (customQuestions) {
+        updateData.customQuestions = {
+             create: customQuestions.map((q: any) => ({
+                questionText: q.questionText,
+                questionType: q.questionType,
+                isRequired: q.isRequired,
+                options: q.options || [],
+            }))
+        };
+    }
 
     const updatedRequisition = await prisma.purchaseRequisition.update({
         where: { id },
-        data: {
-            status: 'RFQ_In_Progress',
-            allowedVendorIds: finalVendorIds,
-            deadline: deadline ? new Date(deadline) : undefined,
-            cpoAmount: cpoAmount,
-            rfqSettings: rfqSettings || {},
-        }
+        data: updateData,
     });
 
     await prisma.auditLog.create({
@@ -106,4 +144,3 @@ export async function POST(
     return NextResponse.json({ error: 'An unknown error occurred' }, { status: 500 });
   }
 }
-
