@@ -7,7 +7,6 @@ export type UserRole =
   | 'Admin'
   | 'Receiving'
   | 'Vendor'
-  | 'Committee Member'
   | 'Committee'
   | 'Committee A Member'
   | 'Committee B Member';

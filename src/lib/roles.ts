@@ -64,6 +64,7 @@ export const rolePermissions: Record<UserRole, string[]> = {
     '/dashboard',
     '/quotations',
     '/records',
+    '/approvals',
   ],
   Requester: [
     '/dashboard',
@@ -89,11 +90,6 @@ export const rolePermissions: Record<UserRole, string[]> = {
     '/records',
   ],
   Vendor: [],
-  'Committee Member': [
-    '/dashboard',
-    '/quotations',
-    '/records'
-  ],
   'Committee A Member': [
     '/dashboard',
     '/approvals',
